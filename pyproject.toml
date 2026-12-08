@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acsi"
+version = "0.1.0"
+description = "Linux system and security intelligence in the terminal"
+requires-python = ">=3.10"
+dependencies = ["rich>=13.7"]
+
+[project.scripts]
+acsi = "acsi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["tests"]

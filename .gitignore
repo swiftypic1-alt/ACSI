@@ -1,0 +1,5 @@
+*.venv
+*.pytest_cache
+*backend/acsi.egg-info
+*tests/__pycache__
+*backend/acsi/__pycache__
