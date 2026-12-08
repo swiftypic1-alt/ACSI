@@ -58,7 +58,29 @@ def investigate(snapshot: dict, logs: dict, anomalies: list[dict]) -> dict:
     api_key = os.getenv("ACSI_AI_API_KEY")
     model = os.getenv("ACSI_AI_MODEL", "gemma-3-1b-it-Q4_K_M.gguf")
 
-    evidence = {"system": snapshot, "logs": logs, "anomalies": anomalies}
+    evidence = {
+        "system": {
+            "hostname": snapshot.get("hostname"),
+            "operating_system": snapshot.get("os_release"),
+            "cpu_usage_percent": snapshot["cpu"]["usage_percent"],
+            "logical_cores": snapshot["cpu"]["logical_cores"],
+            "memory_usage_percent": snapshot["memory"]["usage_percent"],
+            "disk_usage_percent": snapshot["disk"]["usage_percent"],
+            "swap_usage_percent": snapshot["memory"]["swap_usage_percent"],
+            "process_count": snapshot["processes"]["running_count"],
+            "open_ports": snapshot.get("network", {}).get("open_ports", [])[:20],
+            "established_connections": snapshot.get("network", {}).get("established_count", 0),
+        },
+        "logs": {
+            "authentication_events_scanned": logs["auth_events_scanned"],
+            "failed_logins": logs["failed_logins"],
+            "failed_users": logs["failed_users"],
+            "failed_sources": logs["failed_sources"],
+            "service_error_count": len(logs["service_errors"]),
+            "suspicious_event_count": len(logs["suspicious_events"]),
+        },
+        "anomalies": anomalies[:12],
+    }
     prompt = (
         "You are ACSI, a Linux security incident-investigation assistant. "
         "Use only the supplied evidence; do not invent ports, users, processes, IP addresses, or events. "
